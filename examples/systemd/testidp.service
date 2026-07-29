@@ -1,0 +1,21 @@
+[Unit]
+Description=Test Identity Provider (not for production)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/testidp
+ExecStartPre=/usr/bin/mkdir -p %h/testidp/data/logs
+ExecStart=%h/testidp/testidp -config %h/testidp/config.toml
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=15s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/testidp
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,45 @@
+{{define "user_form.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head><body>
+{{template "nav" .}}
+<main class="page">
+  <div class="page-heading"><div><h1>{{.Title}}</h1><p>Plaintext test identity details.</p></div></div>
+  {{if .Error}}<p class="message error">{{.Error}}</p>{{end}}
+  <form class="stack" method="post" action="{{if .IsNew}}/admin/users/new{{else}}/admin/users/{{.OriginalUsername}}{{end}}">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <fieldset class="panel form-section">
+      <legend>Account</legend>
+      <div class="form-grid">
+        <label>Name Identifier<input name="name_identifier" value="{{.User.NameIdentifier}}" required></label>
+        <label>Username<input name="username" value="{{.User.Username}}" required></label>
+        <label>Plaintext password<input name="password" type="text" value="{{.User.Password}}" required></label>
+        <label>Display name<input name="display_name" value="{{.User.DisplayName}}"></label>
+        <label>Email<input name="email" type="email" value="{{.User.Email}}"></label>
+        <label>UPN<input name="upn" value="{{.User.UPN}}" required></label>
+      </div>
+    </fieldset>
+    <fieldset class="panel form-section">
+      <legend>Groups</legend>
+      <div class="check-grid">
+        {{range .Snapshot.Groups}}
+        <label class="check"><input type="checkbox" name="groups" value="{{.Name}}" {{if contains $.User.Groups .Name}}checked{{end}}> <span>{{.Name}}{{if .Comment}} — {{.Comment}}{{end}}</span></label>
+        {{else}}<p class="empty">No groups are defined.</p>{{end}}
+      </div>
+    </fieldset>
+    <fieldset class="panel form-section">
+      <legend>Custom claims</legend>
+      <div class="form-grid">
+        {{range .Snapshot.Claims}}
+        <label>{{.Name}}<input name="claim_{{.Name}}" value="{{index $.User.Claims .Name}}"></label>
+        {{else}}<p class="empty">No custom claims are defined.</p>{{end}}
+      </div>
+    </fieldset>
+    <fieldset class="panel form-section">
+      <legend>Entry comment</legend>
+      <label>Comment<input name="comment" value="{{.User.Comment}}"></label>
+    </fieldset>
+    <fieldset class="panel form-section">
+      <legend>Actions</legend>
+      <div class="actions"><button class="button primary" type="submit">Save user</button><a class="button secondary" href="/admin/users">Cancel</a></div>
+    </fieldset>
+  </form>
+</main></body></html>{{end}}

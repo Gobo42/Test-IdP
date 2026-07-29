@@ -1,0 +1,5 @@
+# WARNING: /admin has no authentication. Use only on an isolated test network.
+port = 8080
+listen_address = "0.0.0.0"
+public_base_url = "http://test-idp.example:8080"
+login_field = "username"

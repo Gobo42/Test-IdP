@@ -1,0 +1,12 @@
+{{define "logs.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head><body data-log-stream="{{.Stream}}">
+{{template "nav" .}}
+<main class="page stack">
+  <div class="page-heading"><div><h1>Live logs</h1><p>Detailed debug and SAML authentication streams.</p></div></div>
+  <section class="panel stack">
+    <div class="actions"><a class="button secondary" href="/admin/logs?stream=debug">Debug log</a><a class="button secondary" href="/admin/logs?stream=auth">Authentication log</a><span id="log-status" class="status status-waiting" role="status">Connecting…</span></div>
+    <pre id="log-output" aria-live="polite"></pre>
+  </section>
+</main>
+<script src="/admin/static/logs.js"></script>
+</body></html>{{end}}

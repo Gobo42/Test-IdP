@@ -1,0 +1,4 @@
+port = 8080
+listen_address = "127.0.0.1"
+public_base_url = "http://localhost:8080"
+login_field = "username"

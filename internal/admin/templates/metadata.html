@@ -1,0 +1,10 @@
+{{define "metadata.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head><body>
+{{template "nav" .}}
+<main class="page stack">
+  <div class="page-heading"><div><h1>IdP metadata</h1><p>Current SAML metadata generated from the active certificate.</p></div></div>
+  <section class="panel stack">
+    <div class="panel-heading"><h2>Metadata XML</h2><a class="button primary" href="/admin/metadata?download=1">Download metadata</a></div>
+    <pre>{{.Metadata}}</pre>
+  </section>
+</main></body></html>{{end}}

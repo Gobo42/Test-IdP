@@ -1,0 +1,15 @@
+# Required TCP port. This is the only setting needed for a local test IdP.
+port = 8080
+
+# Login identifier used by the public form. Defaults to username.
+# Values: nameIdentifier, username, email, upn.
+# login_field = "username"
+
+# Listener IP. The default is 127.0.0.1 because /admin has no authentication.
+# Use 0.0.0.0 only on an isolated test network.
+# listen_address = "127.0.0.1"
+
+# Externally visible HTTP URL used in IdP metadata and SAML destination checks.
+# The default is http://localhost:<port>.
+# An optional path uses clean URL-unreserved segments; /admin is reserved.
+# public_base_url = "http://localhost:8080"

@@ -1,0 +1,20 @@
+{{define "storage.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head><body>
+{{template "nav" .}}
+<main class="page stack">
+  <div class="page-heading"><div><h1>Storage status</h1><p>Monitor disk usage for <code>{{.Layout.Root}}</code>; logs are append-only.</p></div></div>
+  <section class="panel stack">
+    <h2>Users storage</h2>
+    <p><code>{{.Layout.Users}}</code>: last successful reload {{if .UsersReloadedAt.IsZero}}not yet reloaded{{else}}{{.UsersReloadedAt}}{{end}}</p>
+    {{if .ReloadError}}<p class="message error">{{.ReloadError}}</p>{{end}}
+    {{range .Diagnostics}}<p class="message error">User record line {{.Line}}: {{.Err}}</p>{{end}}
+    <form method="post" action="/admin/storage/reload-users"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><button type="submit">Reload users</button></form>
+  </section>
+  <section class="panel stack">
+    <h2>Service provider storage</h2>
+    <p><code>{{.Layout.SPs}}</code>: last successful reload {{if .SPsReloadedAt.IsZero}}not yet reloaded{{else}}{{.SPsReloadedAt}}{{end}}</p>
+    {{if .SPReloadError}}<p class="message error">{{.SPReloadError}}</p>{{end}}
+    {{range .SPDiagnostics}}<p class="message {{if .Warning}}warning{{else}}error{{end}}">{{.Path}}: {{.Err}}</p>{{end}}
+    <form method="post" action="/admin/storage/reload-sps"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><button type="submit">Reload service providers</button></form>
+  </section>
+</main></body></html>{{end}}

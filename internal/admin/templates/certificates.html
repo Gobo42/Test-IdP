@@ -1,0 +1,31 @@
+{{define "certificates.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head><body>
+{{template "nav" .}}
+<main class="page stack">
+  <div class="page-heading"><div><h1>Signing certificate</h1><p>Manage the single IdP signing key pair.</p></div></div>
+  <p class="message warning">Metadata is generated from the currently active certificate. SPs may cache old metadata.</p>
+  <section class="panel stack">
+    <h2>Active certificate</h2>
+    <dl class="details">
+      <dt>Subject</dt><dd>{{.Certificate.Certificate.Subject}}</dd>
+      <dt>Serial</dt><dd>{{.Certificate.Certificate.SerialNumber}}</dd>
+      <dt>Valid from (UTC)</dt><dd>{{.Certificate.NotBefore.UTC}}</dd>
+      <dt>Valid until (UTC)</dt><dd>{{.Certificate.NotAfter.UTC}}</dd>
+      <dt>SHA-256 fingerprint</dt><dd><code>{{.Certificate.Fingerprint}}</code></dd>
+    </dl>
+    <div class="actions"><a class="button secondary" href="/admin/certificates/download">Download public certificate</a>
+      <form method="post" action="/admin/certificates/rotate"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><button class="danger" type="submit">Archive and regenerate</button></form>
+    </div>
+  </section>
+  <section class="panel stack">
+    <h2>Archived key pairs</h2>
+    {{range .Archives}}<fieldset class="form-section"><legend>Restore archived key pair</legend>
+      <form class="stack" method="post" action="/admin/certificates/restore">
+        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="archive_id" value="{{.ID}}">
+        <p><code>{{.Fingerprint}}</code> ({{.NotBefore.UTC}} – {{.NotAfter.UTC}})</p>
+        <label>Type restore<input name="confirm" required></label>
+        <div class="actions"><button class="danger" type="submit">Restore this key pair</button></div>
+      </form>
+    </fieldset>{{else}}<p class="empty">No archived key pairs.</p>{{end}}
+  </section>
+</main></body></html>{{end}}

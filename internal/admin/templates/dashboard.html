@@ -1,0 +1,67 @@
+{{define "dashboard.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head>
+<body data-admin-page="dashboard">
+{{template "nav" .}}
+<main class="page">
+  <div class="page-heading">
+    <div><h1>Admin dashboard</h1><p>Live process-local test metrics.</p></div>
+    <span id="dashboard-status" class="status status-waiting" role="status">Connecting…</span>
+  </div>
+  {{with .Dashboard}}
+  <div class="dashboard-top">
+    <section class="panel configuration-panel">
+      <h2>Configuration</h2>
+      <dl class="metric-list">
+        <dt>Loaded users</dt><dd id="loaded-users">{{.LoadedUsers}}</dd>
+        <dt>Groups</dt><dd id="groups">{{.Groups}}</dd>
+        <dt>Custom claims</dt><dd id="claims">{{.Claims}}</dd>
+        <dt>Loaded SPs</dt><dd id="loaded-sps">{{.LoadedSPs}}</dd>
+        <dt>Disabled SPs</dt><dd id="disabled-sps">{{.DisabledSPs}}</dd>
+        <dt>Active sessions</dt><dd id="active-sessions">{{.ActiveSessions}}</dd>
+      </dl>
+    </section>
+    <div class="outcome-panels">
+      <section class="panel">
+        <h2>Logins since restart</h2>
+        <div class="outcomes">
+          <p><strong id="successful-logins">{{.Activity.Counters.SuccessfulLogins}}</strong> succeeded</p>
+          <p><strong id="failed-logins">{{.Activity.Counters.FailedLogins}}</strong> failed</p>
+        </div>
+        <p><strong id="unique-users">{{.Activity.UniqueUsers}}</strong> unique users</p>
+        <p><strong id="session-reuses">{{.Activity.Counters.SessionReuses}}</strong> session reuses</p>
+      </section>
+      <section class="panel">
+        <h2>SAML since restart</h2>
+        <div class="outcomes">
+          <p><strong id="saml-handoffs">{{.Activity.Counters.SAMLHandoffs}}</strong> handoffs</p>
+          <p><strong id="saml-failures">{{.Activity.Counters.SAMLFailures}}</strong> failed</p>
+        </div>
+        <p><strong id="sp-requests">{{.Activity.Counters.SPRequestsReceived}}</strong> requests ·
+           <strong id="sp-validated">{{.Activity.Counters.SPRequestsValidated}}</strong> validated</p>
+        <p class="signature-metrics">Signatures:
+          <strong id="valid-request-signatures">{{.Activity.Counters.ValidRequestSignatures}}</strong> valid ·
+          <strong id="invalid-request-signatures">{{.Activity.Counters.InvalidRequestSignatures}}</strong> invalid/unverifiable ·
+          <strong id="unsigned-requests">{{.Activity.Counters.UnsignedRequests}}</strong> unsigned
+        </p>
+        <p><strong id="unique-sps">{{.Activity.UniqueSPs}}</strong> unique SPs</p>
+      </section>
+    </div>
+  </div>
+  <section class="panel activity-panel">
+    <div class="panel-heading"><h2>Recent activity</h2><span>Last 10 · newest first</span></div>
+    <ol id="recent-activity" class="activity-list" aria-live="polite">
+      {{range .Activity.Events}}
+      <li class="activity-{{.Kind}}"><time datetime="{{.At.Format "2006-01-02T15:04:05Z07:00"}}">{{.At.UTC.Format "15:04:05"}}</time> {{.Summary}}</li>
+      {{else}}<li class="empty">No authentication activity since restart.</li>{{end}}
+    </ol>
+  </section>
+  {{end}}
+  <section class="panel stack">
+    <div class="panel-heading"><h2>User file status</h2><form method="post" action="/admin/storage/reload-users"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><button type="submit">Reload users</button></form></div>
+    <p>{{.Skipped}} skipped user {{if eq .Skipped 1}}record{{else}}records{{end}}</p>
+    {{if .ReloadError}}<p class="message error">{{.ReloadError}}</p>{{end}}
+    {{range .Diagnostics}}<p class="message warning">Line {{.Line}} [{{.Section}}]: {{.Err}}</p>{{end}}
+  </section>
+</main>
+<script src="/admin/static/dashboard.js"></script>
+</body></html>{{end}}

@@ -1,0 +1,17 @@
+# Format: claim-name | entry-comment
+# Claim order defines the custom-claim column order in [users].
+[claims]
+department | Department used in test assertions
+manager | Manager username
+
+# Format: group-name | entry-comment
+# Only groups listed here are eligible for release in SAML assertions.
+[groups]
+admins | Administrative test group
+developers | Development test group
+
+# Format: name-identifier | username | plaintext-password | display-name | email | upn | comma-separated-groups | department | manager | entry-comment
+# Passwords are stored in plaintext. This file is for test use only.
+[users]
+alice-id | alice | password123 | Alice Example | alice@example.test | alice@example.test | admins,developers | Engineering | bob | Primary demo administrator
+bob-id | bob | password123 | Bob Example | bob@example.test | bob@example.test | developers | Engineering | alice | Secondary demo user

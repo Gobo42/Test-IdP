@@ -1,0 +1,105 @@
+{{define "service_provider_form.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head><body>
+{{template "nav" .}}
+<main class="page">
+  <div class="page-heading"><div><h1>{{if .IsNew}}Add{{else}}Edit{{end}} service provider</h1><p>Configure the SAML contract for this test SP.</p></div></div>
+  {{if .Error}}<p class="message error">{{.Error}}</p>{{end}}
+  <form class="stack" method="post" action="{{if .IsNew}}/admin/service-providers/new{{else}}/admin/service-providers/{{.OriginalSPSlug}}{{end}}">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <fieldset class="panel form-section"><legend>Identity</legend>
+      <div class="form-grid">
+        <label>Name<input name="name" value="{{.SP.Name}}" required></label>
+        <label class="full-width">Entity ID<input name="entity_id" value="{{.SP.EntityID}}" required></label>
+      </div>
+    </fieldset>
+    <fieldset class="panel form-section"><legend>ACS endpoints</legend>
+      <div class="stack">{{range .SP.ACS}}<div class="form-grid">
+        <label>URL<input name="acs_url" value="{{.Location}}"></label>
+        <label>Binding<select name="acs_binding"><option value="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" {{if eq .Binding "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"}}selected{{end}}>HTTP-POST</option><option value="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" {{if eq .Binding "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"}}selected{{end}}>HTTP-Redirect</option></select></label>
+      </div>{{else}}<div class="form-grid">
+        <label>URL<input name="acs_url" required></label>
+        <input type="hidden" name="acs_binding" value="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST">
+      </div>{{end}}</div>
+    </fieldset>
+    <fieldset class="panel form-section"><legend>Assertion and NameID</legend>
+      <div class="form-grid">
+        <div class="field-block">
+          <div class="field-label">
+            <label for="name-id-source">NameID value source</label>
+            <span class="help-tooltip">
+              <button class="help-tooltip-button" type="button" aria-label="Help for NameID value source" aria-describedby="name-id-source-help">?</button>
+              <span id="name-id-source-help" class="help-tooltip-content" role="tooltip">Select the user field whose value becomes the assertion Subject NameID.</span>
+            </span>
+          </div>
+          <select id="name-id-source" name="name_id_source" data-nameid-source>{{range .NameIDOptions}}<option value="{{.Value}}" {{if eq $.SP.NameIDSource .Value}}selected{{end}}>{{.Label}}</option>{{end}}</select>
+        </div>
+        <div class="field-block">
+          <div class="field-label">
+            <label for="name-id-format">NameID format</label>
+            <span class="help-tooltip">
+              <button class="help-tooltip-button" type="button" aria-label="Help for NameID format" aria-describedby="name-id-format-help">?</button>
+              <span id="name-id-format-help" class="help-tooltip-content" role="tooltip">Enter the exact NameID format URI required by the SP. Use a preset only when it matches that requirement.</span>
+            </span>
+          </div>
+          <div class="nameid-format-control">
+            <input id="name-id-format" name="name_id_format" value="{{.SP.NameIDFormat}}" data-nameid-format-input required>
+            <div class="format-presets" aria-label="NameID format presets">
+              <button class="button-compact secondary" type="button" data-nameid-format-value="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">Unspecified</button>
+              <button class="button-compact secondary" type="button" data-nameid-format-value="urn:oasis:names:tc:SAML:2.0:nameid-format:persistent">Persistent</button>
+            </div>
+          </div>
+          <button class="link-button" type="button" data-nameid-dialog-open>More formats…</button>
+          <noscript><a href="https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf" target="_blank" rel="noopener noreferrer">Official OASIS NameID formats</a></noscript>
+          <p class="help" data-nameid-guidance aria-live="polite"></p>
+        </div>
+      </div>
+      <dialog class="nameid-format-dialog" data-nameid-format-dialog aria-labelledby="nameid-format-dialog-title" aria-describedby="nameid-format-dialog-description">
+        <div class="panel stack">
+          <div class="panel-heading">
+            <div><h2 id="nameid-format-dialog-title">Common NameID formats</h2><p id="nameid-format-dialog-description">Choose a standard value to replace the raw NameID format field.</p></div>
+            <button class="secondary" type="button" data-nameid-dialog-close>Close</button>
+          </div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Format</th><th>URI</th><th>Description</th><th>Use</th></tr></thead>
+            <tbody>{{range .NameIDFormats}}<tr>
+              <td>{{.Label}}</td><td><code>{{.Value}}</code></td><td>{{.Description}}</td>
+              <td><button class="secondary button-compact" type="button" data-nameid-format-value="{{.Value}}">Use</button></td>
+            </tr>{{end}}</tbody>
+          </table></div>
+          <p><a href="https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf" target="_blank" rel="noopener noreferrer">Open the official OASIS SAML Core specification</a></p>
+        </div>
+      </dialog>
+    </fieldset>
+    <fieldset class="panel form-section"><legend>Outbound signatures</legend>
+      <div class="check-grid">
+        <label class="check"><input type="checkbox" name="sign_assertion" value="true" {{if or (eq .SP.SigningMode "assertion") (eq .SP.SigningMode "both")}}checked{{end}}> <span>Sign Assertion</span></label>
+        <label class="check"><input type="checkbox" name="sign_response" value="true" {{if or (eq .SP.SigningMode "response") (eq .SP.SigningMode "both")}}checked{{end}}> <span>Sign Response</span></label>
+      </div>
+      <p class="help">Select at least one. Some service providers require both.</p>
+      <label>Canonicalization<select name="canonicalization_method" required>{{range .CanonicalizationOptions}}<option value="{{.Value}}" {{if eq $.SP.CanonicalizationMethod .Value}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+      <p class="help">One shared method applies to Assertion and Response signatures. Exclusive C14N 1.0 is recommended for SAML.</p>
+    </fieldset>
+    <fieldset class="panel form-section"><legend>AuthnRequest policy</legend>
+      <label class="check"><input type="checkbox" name="require_signed_authn_request" value="true" {{if .SP.RequireSignedAuthnRequest}}checked{{end}}> <span>Require signed AuthnRequests</span></label>
+    </fieldset>
+    <fieldset class="panel form-section"><legend>Attribute mappings</legend>
+      <input type="hidden" name="mapping_count" value="{{len .AttributeMappings}}">
+      <div class="table-wrap"><table class="data-table mapping-table">
+        <thead><tr><th>Send</th><th>Name</th><th>Claim</th><th>Format</th><th>Description</th></tr></thead>
+        <tbody>{{range $index, $mapping := .AttributeMappings}}<tr>
+          <td><input aria-label="Send {{$mapping.Name}}" type="checkbox" name="mapping_enabled_{{$index}}" value="true" {{if $mapping.Enabled}}checked{{end}}></td>
+          <td><input type="hidden" name="mapping_name" value="{{$mapping.Name}}"><code>{{$mapping.Name}}</code></td>
+          <td><input aria-label="{{$mapping.Name}} claim" name="mapping_claim" value="{{$mapping.Claim}}"></td>
+          <td><input aria-label="{{$mapping.Name}} format" name="mapping_format" value="{{$mapping.Format}}"></td>
+          <td>{{$mapping.Description}}</td>
+        </tr>{{end}}</tbody>
+      </table></div>
+    </fieldset>
+    <fieldset class="panel form-section"><legend>Notes and source</legend>
+      <label>Notes<textarea name="comment">{{.SP.Comment}}</textarea></label>
+    </fieldset>
+    <div class="actions"><button type="submit">Save service provider</button><a class="button secondary" href="/admin/service-providers">Cancel</a></div>
+  </form>
+</main>
+<script src="/admin/static/nameid-help.js"></script>
+</body></html>{{end}}

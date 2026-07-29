@@ -1,0 +1,62 @@
+name = "Example SP"
+slug = "example-sp"
+entity_id = "https://sp.example/metadata"
+source = "manual"
+name_id_source = "username"
+name_id_format = "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified"
+signing_mode = "assertion"
+canonicalization_method = "http://www.w3.org/2001/10/xml-exc-c14n#"
+require_signed_authn_request = false
+comment = "Replace the entity ID and ACS URL with values from your test SP."
+
+[[acs]]
+binding = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+location = "https://sp.example/acs"
+index = 0
+is_default = true
+
+[[attribute_mappings]]
+name = "nameIdentifier"
+claim = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"
+format = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+enabled = true
+
+[[attribute_mappings]]
+name = "username"
+claim = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
+format = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+enabled = true
+
+[[attribute_mappings]]
+name = "displayName"
+claim = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname"
+format = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+enabled = true
+
+[[attribute_mappings]]
+name = "email"
+claim = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
+format = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+enabled = true
+
+[[attribute_mappings]]
+name = "upn"
+claim = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"
+format = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+enabled = true
+
+[[attribute_mappings]]
+name = "Group"
+claim = "http://schemas.xmlsoap.org/claims/Group"
+format = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+enabled = true
+
+[[attribute_mappings]]
+name = "claim:department"
+claim = "department"
+format = "urn:oasis:names:tc:SAML:2.0:attrname-format:basic"
+enabled = true
+
+[[attribute_mappings]]
+name = "claim:manager"
+enabled = false

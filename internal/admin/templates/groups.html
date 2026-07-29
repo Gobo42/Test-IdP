@@ -1,0 +1,30 @@
+{{define "groups.html"}}<!doctype html>
+<html><head>{{template "head" .}}</head><body>
+{{template "nav" .}}
+<main class="page stack">
+  <div class="page-heading"><div><h1>Groups</h1><p>Available group definitions for test identities.</p></div></div>
+  {{if .Error}}<p class="message error">{{.Error}}</p>{{end}}
+  <noscript><p class="message warning">Editing and Save remain available. Add row and Remove require JavaScript.</p></noscript>
+  <form class="stack" method="post" action="/admin/groups/save" data-identity-table-form data-identity-kind="group">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="table-wrap"><table class="data-table identity-table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Entry comment</th><th scope="col">Remove</th></tr></thead>
+      <tbody data-identity-rows>
+        {{range .GroupRows}}<tr data-identity-row>
+          <td><input type="hidden" name="original_name" value="{{.OriginalName}}"><input name="name" value="{{.Name}}" required aria-label="Group name"></td>
+          <td><input name="comment" value="{{.Comment}}" aria-label="Group entry comment"></td>
+          <td class="row-actions"><button class="danger" type="button" data-remove-row aria-label="Remove group {{.Name}}">Remove</button></td>
+        </tr>{{end}}
+      </tbody>
+    </table></div>
+    <div class="actions"><button class="button secondary" type="button" data-add-row>Add group row</button><button type="submit">Save groups</button></div>
+    <p id="identity-table-status" class="sr-only" role="status"></p>
+  </form>
+  <template data-row-template><tr data-identity-row>
+    <td><input type="hidden" name="original_name" value=""><input name="name" value="" required aria-label="New group name"></td>
+    <td><input name="comment" value="" aria-label="New group entry comment"></td>
+    <td class="row-actions"><button class="danger" type="button" data-remove-row aria-label="Remove new group">Remove</button></td>
+  </tr></template>
+</main>
+<script src="/admin/static/identity-tables.js"></script>
+</body></html>{{end}}

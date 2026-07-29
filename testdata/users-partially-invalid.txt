@@ -1,0 +1,7 @@
+[claims]
+department | Department used in test assertions
+[groups]
+admins | Administrative test group
+[users]
+broken | too-few
+alice-id | alice | secret | Alice Example | alice@example.test | alice@example.test | admins,missing | Engineering | Valid user
