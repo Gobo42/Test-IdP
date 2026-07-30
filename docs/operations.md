@@ -94,13 +94,84 @@ valid/invalid/unsigned AuthnRequest signature counters, plus ten recent
 high-level events live only in memory and **reset** on every process restart.
 Each signature assessment is also persisted in `auth.log`.
 
-## nginx and WebSocket proxying
+## nginx HTTPS and WebSocket proxying
 
-[`examples/nginx/testidp.conf`](../examples/nginx/testidp.conf) is an HTTP-only
-**nginx** reverse-proxy example. Its common `location /` proxies every route,
-including `/admin/logs/ws` and `/admin/dashboard/ws`, with HTTP/1.1
-`Upgrade` and `Connection` headers required by each **WebSocket** stream.
+When HTTPS is required, terminate TLS at nginx and keep TestIdP's
+unauthenticated HTTP listener bound to loopback:
 
-If an operator adds HTTPS at nginx, set `public_base_url` to the exact URL seen
-by browsers and SPs. TLS termination does not add authentication to `/admin`,
-remove plaintext passwords, or make TestIdP production-safe.
+```toml
+port = 8080
+listen_address = "127.0.0.1"
+public_base_url = "https://test-idp.example"
+```
+
+The public base URL must be the exact HTTPS origin used by browsers and SPs.
+TestIdP continues to receive HTTP only from nginx on the same host.
+
+[`examples/nginx/testidp-https.conf`](../examples/nginx/testidp-https.conf)
+contains this complete configuration:
+
+```nginx
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name test-idp.example;
+    return 301 https://test-idp.example$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name test-idp.example;
+
+    ssl_certificate /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 1h;
+    }
+}
+```
+
+The `map` belongs in nginx's `http` context. The common `location /` proxies
+every TestIdP route, including `/admin/logs/ws` and
+`/admin/dashboard/ws`; its explicit Upgrade and Connection headers preserve
+both WebSocket streams.
+
+Before enabling the configuration:
+
+1. Replace every `test-idp.example` with the hostname used by browsers and
+   test SPs.
+2. Replace the certificate and private-key paths with files issued and
+   managed by the administrator.
+3. Copy the file into a location included from nginx's `http` block, commonly
+   `/etc/nginx/conf.d/`.
+4. Run `nginx -t`.
+5. Reload nginx only after validation succeeds.
+
+See nginx's official
+[HTTPS server configuration](https://nginx.org/en/docs/http/configuring_https_servers.html)
+and [WebSocket proxying](https://nginx.org/en/docs/http/websocket.html)
+documentation for directive details.
+
+TLS protects transport only. It does not authenticate `/admin`, remove
+plaintext passwords, or make TestIdP production-safe. Restrict the proxy to a
+trusted test network.
+
+For an isolated network that does not need TLS,
+[`examples/nginx/testidp.conf`](../examples/nginx/testidp.conf) remains the
+HTTP-only reverse-proxy example.

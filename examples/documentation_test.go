@@ -1,6 +1,7 @@
 package examples
 
 import (
+	"image/png"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -10,6 +11,39 @@ import (
 
 	"testidp/internal/sps"
 )
+
+func TestAdministrationScreenshotAssetsAreReadablePNGs(t *testing.T) {
+	paths := []string{
+		"docs/images/admin/dashboard.png",
+		"docs/images/admin/users.png",
+		"docs/images/admin/user-add.png",
+		"docs/images/admin/groups.png",
+		"docs/images/admin/service-providers.png",
+		"docs/images/admin/service-provider-edit.png",
+		"docs/images/admin/signing-certificates.png",
+		"docs/images/admin/metadata.png",
+		"docs/images/admin/storage.png",
+	}
+	for _, path := range paths {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			file, err := os.Open(filepath.Join("..", filepath.FromSlash(path)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			config, decodeErr := png.DecodeConfig(file)
+			closeErr := file.Close()
+			if decodeErr != nil || closeErr != nil {
+				t.Fatalf("decode=%v close=%v", decodeErr, closeErr)
+			}
+			if config.Width < 1000 || config.Height < 1000 {
+				t.Fatalf(
+					"dimensions=%dx%d, want full-resolution screenshot",
+					config.Width, config.Height,
+				)
+			}
+		})
+	}
+}
 
 func readOperatorDoc(t *testing.T, relative string) string {
 	t.Helper()
@@ -44,7 +78,7 @@ func operatorDocumentationPaths() []string {
 	}
 }
 
-func TestPerUserSystemdAndQuickDeploymentContract(t *testing.T) {
+func TestPerUserSystemdAndInstallationContract(t *testing.T) {
 	unit := readOperatorDoc(t, "examples/systemd/testidp.service")
 	requireDocContains(t, unit,
 		"Type=simple",
@@ -70,21 +104,24 @@ func TestPerUserSystemdAndQuickDeploymentContract(t *testing.T) {
 
 	readme := readOperatorDoc(t, "README.md")
 	requireDocContains(t, readme,
-		"## Quick deployment",
-		`install -d -m 700 "$HOME/testidp"`,
-		`install -m 700 ./testidp "$HOME/testidp/testidp"`,
-		`install -m 600 config.toml.example "$HOME/testidp/config.toml"`,
-		`install -d -m 700 "$HOME/testidp/data/logs"`,
-		`"$HOME/.config/systemd/user/testidp.service"`,
-		"systemctl --user daemon-reload",
-		"systemctl --user enable --now testidp.service",
-		"systemctl --user status testidp.service",
-		"journalctl --user-unit testidp.service",
+		"## Quick start: binary release",
+		"https://github.com/Gobo42/Test-IdP/releases",
+		`testidp-${version}.tar.gz`,
+		`test -e config.toml || cp config.toml.example config.toml`,
+		"./testidp -version",
+		"## Build from source",
+		"go build -o testidp ./cmd/testidp",
 	)
 
 	installation := readOperatorDoc(t, "docs/installation.md")
 	requireDocContains(t, installation,
+		"Linux AMD64",
+		"Go is not required",
 		"Go 1.26",
+		"https://github.com/Gobo42/Test-IdP/releases",
+		`install -m 700 ./testidp "$HOME/testidp/testidp"`,
+		`if ! test -e "$HOME/testidp/config.toml"; then`,
+		"./testidp -version",
 		"~/testidp",
 		"Foreground",
 		"Per-user systemd",

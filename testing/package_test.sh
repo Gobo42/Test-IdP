@@ -48,7 +48,9 @@ assert_archive_entry "$package_root/README.md"
 assert_archive_entry "$package_root/config.toml.example"
 assert_archive_entry "$package_root/docs/"
 assert_archive_entry "$package_root/docs/compatibility.md"
+assert_archive_entry "$package_root/docs/images/admin/dashboard.png"
 assert_archive_entry "$package_root/examples/"
+assert_archive_entry "$package_root/examples/nginx/testidp-https.conf"
 
 if grep -Eq '(^|/)[^/]*_test\.go$' <<<"$archive_listing"; then
 	fail "archive contains a Go documentation-contract file"

@@ -58,9 +58,20 @@ Before installing it:
 4. Copy the file into a location included from nginx's `http` block, commonly
    `/etc/nginx/conf.d/`, and reload nginx.
 
-This sample does not configure HTTPS. Add your own TLS listener and
-certificates if needed. The TestIdP `/admin` portal has no authentication, so
-only expose this proxy on an isolated test network.
+This sample does not configure HTTPS. The TestIdP `/admin` portal has no
+authentication, so only expose this proxy on an isolated test network.
+
+## nginx HTTPS termination
+
+[`nginx/testidp-https.conf`](nginx/testidp-https.conf) terminates HTTPS,
+redirects HTTP clients, forwards the external origin, and preserves the live
+dashboard and log WebSocket connections. Replace its hostname and
+administrator-managed certificate paths before installation, run `nginx -t`,
+and reload nginx only after validation succeeds.
+
+Set TestIdP to `listen_address = "127.0.0.1"` and set `public_base_url` to
+the exact HTTPS origin. TLS does not authenticate `/admin`; restrict the
+proxy to a trusted test network.
 
 ## Per-user systemd
 

@@ -29,6 +29,10 @@ process restarts. While the page is open, a dedicated WebSocket connection
 updates the metrics and recent activity without reloading the page. These
 summaries are separate from the append-only log files.
 
+[![Admin dashboard with configuration, login, SAML, and recent activity panels](images/admin/dashboard.png)](images/admin/dashboard.png)
+
+_Dashboard overview. Select the image to open the full-resolution screenshot._
+
 ## Users
 
 The Users screen edits every identity in a sectioned form. Each user has these
@@ -44,9 +48,17 @@ standard fields:
 8. Ordered custom-claim values
 9. An end-of-entry comment
 
+[![Users table with login-field selection and persistent NameID reset controls](images/admin/users.png)](images/admin/users.png)
+
+_Users overview and actions. Select the image for full resolution._
+
 Name Identifier and UPN are mandatory user fields. Group membership is selected
 from the groups currently defined in the file. A membership naming an unknown
 group is ignored when a hand-edited file is loaded.
+
+[![Sectioned Add user form with account, group, custom claim, and comment fields](images/admin/user-add.png)](images/admin/user-add.png)
+
+_Add user form. Passwords are intentionally visible because TestIdP is test-only._
 
 The password field is an ordinary, unobscured text box on both Add and Edit
 forms. Edit displays the currently stored plaintext password for inspection
@@ -78,6 +90,10 @@ Adding, editing, removing, or reordering rows remains browser-local until Save
 groups succeeds. Renaming or removing a group does not rewrite user membership;
 unknown memberships are ignored on the next load.
 
+[![Editable Groups table with add, remove, and save controls](images/admin/groups.png)](images/admin/groups.png)
+
+_Groups editor. Rows remain browser-local until Save groups succeeds._
+
 ## Claims
 
 Custom claims are maintained in an ordered table. Use **Add claim row**, the
@@ -96,6 +112,10 @@ Create an SP manually or import its metadata. The operator supplies its Name;
 TestIdP uses a storage identifier **derived** from that name. There is no
 separate slug field. If the derived identifier conflicts with another SP, use a
 different Name. Renaming an SP also renames its associated file artifacts.
+
+[![Service providers list and metadata import form](images/admin/service-providers.png)](images/admin/service-providers.png)
+
+_Service provider overview and metadata import._
 
 Each SP has an attribute-mapping table with these columns:
 
@@ -138,6 +158,10 @@ in-page list of eight common values with an official OASIS link. Persistent
 format requires Name Identifier as its value source. NameID selection remains
 independent of the Send checklist.
 
+[![Sectioned service provider editor with NameID, signing, request policy, and attribute mappings](images/admin/service-provider-edit.png)](images/admin/service-provider-edit.png)
+
+_Complete SP contract editor. Select the image to inspect the full mapping table._
+
 ## Signing certificates and metadata
 
 TestIdP uses one global signing certificate and private key. **Archive and regenerate**
@@ -145,10 +169,18 @@ moves the current pair into the certificate archive and generates a replacement.
 **Restore** (shown as “Restore this key pair”) archives the current pair and
 activates the selected historical pair.
 
+[![Signing certificate details with download, archive, regenerate, and restore controls](images/admin/signing-certificates.png)](images/admin/signing-certificates.png)
+
+_Active and archived IdP signing-key management._
+
 Changing the signing key changes IdP metadata. Export and redistribute current
 metadata to every SP that trusts the old certificate. SP metadata can be
 imported when creating an SP, and IdP metadata can be downloaded from the
 portal or its SAML metadata endpoint.
+
+[![Generated IdP metadata with XML preview and download action](images/admin/metadata.png)](images/admin/metadata.png)
+
+_IdP metadata generated from the active signing certificate._
 
 ## Storage and reload
 
@@ -157,6 +189,10 @@ users** and **Reload service providers** actions. Reload replaces only data that
 validates: malformed user, group, or claim entries are ignored, while an
 invalid SP is marked unloadable without preventing valid SPs from loading.
 Configuration-file changes still require a process restart.
+
+[![Storage status with user and service-provider reload controls](images/admin/storage.png)](images/admin/storage.png)
+
+_Storage paths and explicit reload actions._
 
 ## Logs
 

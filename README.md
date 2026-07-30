@@ -10,54 +10,57 @@ Start with the [operator documentation index](docs/README.md) for installation,
 configuration, administration, SAML integration, operations, and
 troubleshooting.
 
-## Quick deployment
+## Quick start: binary release
 
-From a source checkout, build a self-contained installation in the current
-account's home directory:
-
-```bash
-go build -o testidp ./cmd/testidp
-install -d -m 700 "$HOME/testidp"
-install -m 700 ./testidp "$HOME/testidp/testidp"
-install -m 600 config.toml.example "$HOME/testidp/config.toml"
-install -d -m 700 "$HOME/testidp/data/logs"
-install -d -m 700 "$HOME/.config/systemd/user"
-install -m 600 examples/systemd/testidp.service \
-  "$HOME/.config/systemd/user/testidp.service"
-```
-
-Edit `~/testidp/config.toml` before starting the service. In particular,
-`listen_address` controls the network binding while `public_base_url` must
-match the HTTP URL used by browsers and SPs. Binding to `0.0.0.0` exposes the
-unauthenticated `/admin` portal and is suitable only for an isolated test
-network.
+The prebuilt release runs on Linux AMD64 and does not require Go. Download
+`testidp-1.0.0.tar.gz` from
+[GitHub Releases](https://github.com/Gobo42/Test-IdP/releases), or download it
+from a shell:
 
 ```bash
-systemctl --user daemon-reload
-systemctl --user enable --now testidp.service
-systemctl --user status testidp.service
-journalctl --user-unit testidp.service -n 50 --no-pager
+version=1.0.0
+curl --fail --location --remote-name \
+  "https://github.com/Gobo42/Test-IdP/releases/download/v${version}/testidp-${version}.tar.gz"
 ```
 
-See the [installation guide](docs/installation.md) for foreground operation,
-service lifecycle, upgrades, optional lingering, and state-preserving
-uninstall.
+Extract and start it:
 
-## Build and run
-
-Go 1.26 or later is required.
-
-```sh
-go build -o testidp ./cmd/testidp
+```bash
+version=1.0.0
+tar -xzf "testidp-${version}.tar.gz"
+cd "testidp-${version}"
+test -e config.toml || cp config.toml.example config.toml
+./testidp -version
 ./testidp -config ./config.toml
 ```
 
-Display the release version without loading configuration or starting the
-server:
+The version command should print `testidp 1.0.0`. With the default
+configuration, open `http://localhost:8080/` for login and
+`http://localhost:8080/admin` for administration.
+
+Edit `config.toml` before exposing the listener to another machine.
+`listen_address` controls the network binding, while `public_base_url` must
+be the exact origin used by browsers and SPs. The `/admin` portal has no
+authentication; never expose it to an untrusted network.
+
+When HTTPS is required, the recommended deployment is nginx TLS termination
+in front of a loopback-only TestIdP listener. The
+[operations guide](docs/operations.md#nginx-https-and-websocket-proxying)
+contains a complete HTTPS, redirect, forwarded-header, and WebSocket example.
+
+For a private home-directory installation, per-user systemd service,
+upgrades, and uninstall, follow the
+[installation guide](docs/installation.md).
+
+## Build from source
+
+Go 1.26 or later is required only for source builds:
 
 ```bash
+go build -o testidp ./cmd/testidp
 ./testidp -version
-# testidp 1.0.0
+test -e config.toml || cp config.toml.example config.toml
+./testidp -config ./config.toml
 ```
 
 A minimal `config.toml` is:
