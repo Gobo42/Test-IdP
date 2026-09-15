@@ -37,7 +37,6 @@ type renamedArtifacts struct {
 	newCertificates string
 	definition      []byte
 	proposed        *ServiceProvider
-	next            *Snapshot
 }
 
 type completedMove struct {
@@ -175,8 +174,7 @@ func (s *Store) RenameReplace(originalSlug string, sp *ServiceProvider) error {
 	for _, diagnostic := range diagnostics {
 		s.report(diagnostic)
 	}
-	artifacts.next = next
-	s.snapshot.Store(artifacts.next)
+	s.snapshot.Store(next)
 	return nil
 }
 
@@ -213,12 +211,8 @@ func renamedSP(dir string, existing, submitted *ServiceProvider) (*ServiceProvid
 
 func prepareRenamedSP(
 	dir, originalSlug string,
-	existing, submitted *ServiceProvider,
+	existing, proposed *ServiceProvider,
 ) (*renamedArtifacts, error) {
-	proposed, err := renamedSP(dir, existing, submitted)
-	if err != nil {
-		return nil, err
-	}
 	var definition bytes.Buffer
 	if err := WriteDefinition(&definition, proposed); err != nil {
 		return nil, err

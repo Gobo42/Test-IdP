@@ -3,7 +3,6 @@ package samlidp
 import (
 	"context"
 	"crypto/rand"
-	"crypto/x509"
 	"encoding/base64"
 	"fmt"
 	"time"
@@ -18,13 +17,12 @@ import (
 
 // Response is the prepared POST response and its exact preview identity.
 type Response struct {
-	XML         []byte
-	Encoded     string
-	RelayState  string
-	ACSURL      string
-	SPName      string
-	Identity    Identity
-	Certificate *x509.Certificate
+	XML        []byte
+	Encoded    string
+	RelayState string
+	ACSURL     string
+	SPName     string
+	Identity   Identity
 }
 
 // BuildResponse constructs and signs one SAML response.
@@ -165,7 +163,6 @@ func BuildResponse(
 		XML: xmlBytes, Encoded: base64.StdEncoding.EncodeToString(xmlBytes),
 		RelayState: validated.Request.RelayState, ACSURL: validated.ACS.Location,
 		SPName: validated.SP.Name, Identity: identity,
-		Certificate: pair.Certificate,
 	}, nil
 }
 

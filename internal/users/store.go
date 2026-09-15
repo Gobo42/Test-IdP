@@ -90,7 +90,7 @@ func Open(
 		}
 	} else {
 		reconciled, nextRegistry, registryDiagnostics, reconcileErr :=
-			reconcileNameIDs(nil, snapshot, registry, time.Now().UTC())
+			reconcileNameIDs(snapshot, registry, time.Now().UTC())
 		for _, diagnostic := range registryDiagnostics {
 			report(diagnostic)
 		}
@@ -179,7 +179,7 @@ func (s *Store) Reload() ([]Diagnostic, error) {
 		return diagnostics, err
 	}
 	reconciled, nextRegistry, registryDiagnostics, err := reconcileNameIDs(
-		s.Snapshot(), snapshot, s.registry, time.Now().UTC(),
+		snapshot, s.registry, time.Now().UTC(),
 	)
 	diagnostics = append(diagnostics, registryDiagnostics...)
 	for _, diagnostic := range diagnostics {
@@ -337,7 +337,6 @@ func planNameIDTransition(
 }
 
 func reconcileNameIDs(
-	_ *Snapshot,
 	parsed *Snapshot,
 	registry *nameIDRegistry,
 	now time.Time,

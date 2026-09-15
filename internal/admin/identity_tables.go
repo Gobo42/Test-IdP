@@ -142,10 +142,6 @@ func (h *handler) saveGroups(response http.ResponseWriter, request *http.Request
 	}
 	next := users.CloneSnapshot(current)
 	next.Groups = groupsFromRows(rows)
-	if err := users.ValidateSnapshot(next); err != nil {
-		h.groupTableError(response, request, rows, err)
-		return
-	}
 	if err := h.deps.Users.Replace(next); err != nil {
 		h.groupTableError(response, request, rows, err)
 		return
@@ -250,10 +246,6 @@ func (h *handler) saveClaims(response http.ResponseWriter, request *http.Request
 	next := users.CloneSnapshot(current)
 	next.Claims, next.ClaimOrder = claimsFromRows(rows)
 	migrateClaimValues(next, rows)
-	if err := users.ValidateSnapshot(next); err != nil {
-		h.claimTableError(response, request, rows, err)
-		return
-	}
 	if err := h.deps.Users.Replace(next); err != nil {
 		h.claimTableError(response, request, rows, err)
 		return

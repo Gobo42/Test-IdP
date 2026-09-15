@@ -53,11 +53,6 @@ type ValidatedRequest struct {
 	ACS     sps.ACSEndpoint
 }
 
-// ReplayCache atomically consumes request IDs until their expiry.
-type ReplayCache interface {
-	Use(id string, expires time.Time) bool
-}
-
 // MemoryReplayCache is a process-local replay detector.
 type MemoryReplayCache struct {
 	mu    sync.Mutex
@@ -93,12 +88,12 @@ func (c *MemoryReplayCache) Use(id string, expires time.Time) bool {
 // Validator validates protocol fields and registered SP policy.
 type Validator struct {
 	ssoURL string
-	replay ReplayCache
+	replay *MemoryReplayCache
 	clock  func() time.Time
 }
 
 // NewValidator constructs a request validator.
-func NewValidator(ssoURL string, replay ReplayCache, clock func() time.Time) *Validator {
+func NewValidator(ssoURL string, replay *MemoryReplayCache, clock func() time.Time) *Validator {
 	if clock == nil {
 		clock = time.Now
 	}

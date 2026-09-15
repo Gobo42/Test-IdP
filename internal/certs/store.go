@@ -32,7 +32,6 @@ var archiveIDPattern = regexp.MustCompile(`^[0-9]{8}T[0-9]{6}\.[0-9]{9}Z-[a-f0-9
 type Pair struct {
 	Certificate *x509.Certificate
 	Signer      crypto.Signer
-	TLS         tls.Certificate
 	Fingerprint string
 	NotBefore   time.Time
 	NotAfter    time.Time
@@ -40,12 +39,10 @@ type Pair struct {
 
 // Archive describes one restorable archived key pair.
 type Archive struct {
-	ID              string
-	Fingerprint     string
-	CertificatePath string
-	KeyPath         string
-	NotBefore       time.Time
-	NotAfter        time.Time
+	ID          string
+	Fingerprint string
+	NotBefore   time.Time
+	NotAfter    time.Time
 }
 
 // Store owns the active signing pair and its archive.
@@ -191,7 +188,6 @@ func (s *Store) Archives() ([]Archive, error) {
 		}
 		archives = append(archives, Archive{
 			ID: id, Fingerprint: pair.Fingerprint,
-			CertificatePath: certPath, KeyPath: keyPath,
 			NotBefore: pair.NotBefore, NotAfter: pair.NotAfter,
 		})
 	}
@@ -337,7 +333,6 @@ func parsePair(certPEM, keyPEM []byte) (Pair, error) {
 	return Pair{
 		Certificate: certificate,
 		Signer:      signer,
-		TLS:         tlsPair,
 		Fingerprint: hex.EncodeToString(sum[:]),
 		NotBefore:   certificate.NotBefore,
 		NotAfter:    certificate.NotAfter,

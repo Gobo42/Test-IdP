@@ -29,7 +29,6 @@ import (
 // App is one fully wired Test IdP process.
 type App struct {
 	layout   storage.Layout
-	config   config.Config
 	logger   *logging.Logger
 	handler  http.Handler
 	server   *http.Server
@@ -162,7 +161,7 @@ func New(configPath string) (*App, error) {
 	logger.Debug(context.Background(), "HTTP application initialized",
 		logging.String("address", server.Addr))
 	return &App{
-		layout: layout, config: loadedConfig, logger: logger,
+		layout: layout, logger: logger,
 		handler: root, server: server,
 	}, nil
 }

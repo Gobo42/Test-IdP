@@ -19,7 +19,7 @@ func TestEventIsPersistedBeforeBroadcast(t *testing.T) {
 	logger.Debug(context.Background(), "users reloaded", logging.String("count", "2"))
 
 	line := <-subscription.Events()
-	disk, err := os.ReadFile(logger.DebugPath())
+	disk, err := os.ReadFile(logger.debugPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestSensitiveFieldValuesAreRedacted(t *testing.T) {
 		logging.String("saml_response", "assertion XML"),
 	)
 
-	disk, err := os.ReadFile(logger.DebugPath())
+	disk, err := os.ReadFile(logger.debugPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func TestCorrelationIDAppearsInBothLogs(t *testing.T) {
 	logger.Debug(ctx, "debug event")
 	logger.Auth(ctx, "auth event")
 
-	for _, path := range []string{logger.DebugPath(), logger.AuthPath()} {
+	for _, path := range []string{logger.debugPath, logger.authPath} {
 		body, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -68,28 +68,34 @@ func TestCorrelationIDAppearsInBothLogs(t *testing.T) {
 	}
 }
 
-func TestTailReturnsOnlyRequestedRecentLines(t *testing.T) {
+func TestListenReturnsOnlyRequestedRecentLines(t *testing.T) {
 	logger := openTestLogger(t)
 	for _, message := range []string{"one", "two", "three", "four"} {
 		logger.Debug(context.Background(), message)
 	}
 
-	lines, err := logger.Tail(logging.DebugStream, 2)
+	lines, subscription, err := logger.Listen(logging.DebugStream, 1, 2)
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer subscription.Close()
 	if len(lines) != 2 || !strings.Contains(lines[0], "three") || !strings.Contains(lines[1], "four") {
 		t.Fatalf("tail=%#v", lines)
 	}
 }
 
-func openTestLogger(t *testing.T) *logging.Logger {
+type testLogger struct {
+	*logging.Logger
+	debugPath string
+	authPath  string
+}
+
+func openTestLogger(t *testing.T) *testLogger {
 	t.Helper()
 	dir := t.TempDir()
-	logger, err := logging.Open(
-		filepath.Join(dir, "debug.log"),
-		filepath.Join(dir, "auth.log"),
-	)
+	debugPath := filepath.Join(dir, "debug.log")
+	authPath := filepath.Join(dir, "auth.log")
+	logger, err := logging.Open(debugPath, authPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,5 +104,5 @@ func openTestLogger(t *testing.T) *logging.Logger {
 			t.Error(err)
 		}
 	})
-	return logger
+	return &testLogger{Logger: logger, debugPath: debugPath, authPath: authPath}
 }

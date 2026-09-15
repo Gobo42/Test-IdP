@@ -105,16 +105,6 @@ func (l *Logger) Auth(ctx context.Context, message string, fields ...Field) {
 	l.write(ctx, AuthStream, message, fields...)
 }
 
-// DebugPath returns the fixed debug log path.
-func (l *Logger) DebugPath() string {
-	return l.debugPath
-}
-
-// AuthPath returns the fixed authentication log path.
-func (l *Logger) AuthPath() string {
-	return l.authPath
-}
-
 // Subscribe creates a bounded live subscription.
 func (l *Logger) Subscribe(stream Stream, capacity int) *Subscription {
 	l.mu.Lock()
@@ -125,13 +115,6 @@ func (l *Logger) Subscribe(stream Stream, capacity int) *Subscription {
 		return &Subscription{events: channel}
 	}
 	return l.hub.subscribe(stream, capacity)
-}
-
-// Tail returns at most maxLines recent persisted lines.
-func (l *Logger) Tail(stream Stream, maxLines int) ([]string, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.tailLocked(stream, maxLines)
 }
 
 // Listen atomically captures a persisted tail and begins live delivery.

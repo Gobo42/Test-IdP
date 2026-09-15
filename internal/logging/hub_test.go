@@ -60,7 +60,7 @@ func TestListenReturnsTailThenReceivesLiveEventsWithoutGap(t *testing.T) {
 
 func TestUnknownStreamIsRejected(t *testing.T) {
 	logger := openTestLogger(t)
-	if _, err := logger.Tail(logging.Stream(99), 10); err == nil {
+	if _, _, err := logger.Listen(logging.Stream(99), 1, 10); err == nil {
 		t.Fatal("unknown stream accepted")
 	}
 }
